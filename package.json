@@ -1,0 +1,14 @@
+{
+  "name": "amazon-bare-price",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chrome extension that strips the EMI noise off Amazon product pages so you see the real price.",
+  "license": "MIT",
+  "scripts": {
+    "lint": "node --check content.js && node --check popup.js && node --check background.js",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1"
+  }
+}

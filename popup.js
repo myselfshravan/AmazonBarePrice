@@ -2,6 +2,19 @@
 const animationToggle = document.getElementById('animationToggle');
 const speedModeToggle = document.getElementById('speedModeToggle');
 
+// Tell the content script in the active tab about a setting change.
+// The active tab may not be an Amazon page (no content script listening), so
+// swallow the "Receiving end does not exist" error instead of surfacing it.
+const notifyActiveTab = (message) => {
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+        const tab = tabs && tabs[0];
+        if (!tab || tab.id === undefined) return;
+        chrome.tabs.sendMessage(tab.id, message, () => {
+            void chrome.runtime.lastError;
+        });
+    });
+};
+
 // Load saved preferences
 chrome.storage.sync.get(['animationsEnabled', 'speedModeEnabled'], (result) => {
     // Default animations to true if not set
@@ -21,12 +34,7 @@ animationToggle.addEventListener('change', (e) => {
     chrome.storage.sync.set({ animationsEnabled: enabled });
     
     // Notify content script
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-        chrome.tabs.sendMessage(tabs[0].id, { 
-            action: 'toggleAnimations',
-            enabled: enabled
-        });
-    });
+    notifyActiveTab({ action: 'toggleAnimations', enabled });
 });
 
 // Save speed mode preference when changed
@@ -37,10 +45,5 @@ speedModeToggle.addEventListener('change', (e) => {
     chrome.storage.sync.set({ speedModeEnabled: enabled });
     
     // Notify content script
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-        chrome.tabs.sendMessage(tabs[0].id, { 
-            action: 'toggleSpeedMode',
-            enabled: enabled
-        });
-    });
+    notifyActiveTab({ action: 'toggleSpeedMode', enabled });
 });

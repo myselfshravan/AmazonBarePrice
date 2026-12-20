@@ -202,8 +202,11 @@ const observer = new MutationObserver((mutations) => {
         // Original behavior
         for (const mutation of mutations) {
             if (mutation.type === 'childList') {
+                // The EMI block is often injected inside a larger wrapper, so
+                // look at descendants of each added node, not just the node.
                 const addedEMIDiv = Array.from(mutation.addedNodes).find(
-                    node => node.id === 'inemi_feature_div'
+                    node => node.nodeType === Node.ELEMENT_NODE &&
+                        (node.id === 'inemi_feature_div' || node.querySelector?.('#inemi_feature_div'))
                 );
                 if (addedEMIDiv) {
                     removeEMISection();
